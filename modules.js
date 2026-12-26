@@ -96,9 +96,10 @@ function manual(number){
   if(number==346)a.find(p=>p.id=='R2').id='R3'
   return a
  }
- return builds[number].split(',').map(item=>{
-  const [id,pos]=item.split(' '),p=make(id,...Array.from(pos,Number))
-  if(id=='S1'&&number!=308&&number!=312&&number!=19)p.on=true
+ return (builds[number]||projects[number][2]).split(',').map(item=>{
+  const [id,pos]=item.split(' '),p=make(id,+pos[0],+pos[1],pos.length===4?0:+pos[2])
+  if(pos.length===4)p.end=[+pos[2],+pos[3]]
+  if(id=='S1'&&![19,308,309,310,311,312,313,314,315,384,385,428,429,430,453,454,506].includes(number))p.on=true
   if(id=='RP')p.value=0
   if(id=='M1')p.fan=true
   return p

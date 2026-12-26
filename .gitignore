@@ -4,3 +4,5 @@
 /*.png
 /*.zip
 /test-results/
+/.tools/
+/__pycache__/

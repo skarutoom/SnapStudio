@@ -559,10 +559,51 @@ function refresh(custom=false){
  library();draw()
 }
 function reset(a){closeMic();parts=a;anchor=hoverPeg=sel=armed=endMode=null;orientation=0;fitAll();refresh()}
+const projectNumbers=[...manualIds]
+for(const key of Object.keys(projects)){
+ const n=Number(key)
+ if(n===17||manualIds.includes(n))continue
+ projectNumbers.push(n)
+ project.add(new Option('#'+n+' · '+projects[n][0]+' (draft)'))
+}
+const books=['https://concordlibrary.org/uploads/library-of-things/SnapCircuitsManual20240116.pdf',
+ 'https://www.pololu.com/file/0J173/SnapCircuitProjects102-305.pdf',
+ 'https://www.elenco.com/wp-content/uploads/2017/10/SC-500_REV-D-3.pdf']
+function listProjects(){
+ const query=$('findProject').value.trim().toLowerCase().replace(/^#/,'')
+ const rows=document.createDocumentFragment()
+ for(const [key,[title,page,layout]] of Object.entries(projects)){
+  const n=Number(key),book=n<=101?0:n<=305?1:2
+  if($('book').selectedIndex&&$('book').selectedIndex!==book+1)continue
+  if(query&&!(key.startsWith(query)||title.toLowerCase().includes(query)||
+    manual(n).some(p=>p.id.toLowerCase()===query)))continue
+  const row=document.createElement('article'),button=document.createElement('button')
+  const label=document.createElement('b'),link=document.createElement('a')
+  label.textContent='#'+n
+  button.append(label,title+(layout?' · Draft':''))
+  button.onclick=()=>{
+   $('library').close()
+   project.selectedIndex=n===17?4:6+projectNumbers.indexOf(n)
+   project.onchange()
+  }
+  link.href=books[book]+'#page='+page
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.textContent='PDF p. '+page+' ↗'
+  row.append(button,link)
+  rows.append(row)
+ }
+ $('matches').textContent=rows.childElementCount+' of '+Object.keys(projects).length+' projects'
+ $('results').replaceChildren(rows)
+ $('results').scrollTop=0
+}
+$('browse').onclick=()=>{listProjects();$('library').showModal();$('findProject').focus()}
+$('closeLibrary').onclick=()=>$('library').close()
+$('findProject').oninput=$('book').onchange=listProjects
 function example(i){
  let a=[make('W3',2,2),make('W2',6,2),make('W6',2,4),make('B1',2,2,1),make(i==2?'S2':'S1',4,2),make(['L1','M1','D1'][i],7,2,1)]
  if(i==4)return manual(17)
- if(i>=6)return manual(manualIds[i-6])
+ if(i>=6)return manual(projectNumbers[i-6])
  if(i==2)a[0]=make('R1',2,2)
  a[4].on=i!=2;a[5].fan=i==1
  return i==3?[]:a
@@ -742,7 +783,7 @@ document.onpointerup=e=>{
 }
 window.onblur=document.onpointercancel=()=>{if(drag?.p?.id=='S2')drag.p.on=false;drag=null;ghost.style.display='none';refresh()}
 document.onkeydown=e=>{
- if($('guide').open||e.target.matches('input,select'))return
+ if($('guide').open||$('library').open||e.target.matches('input,select'))return
  let key=e.key.toLowerCase()
  if(key=='escape'){orientation=0;sel=anchor=hoverPeg=armed=endMode=null;refresh()}
  if(key=='r')$('Rotate').click()

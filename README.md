@@ -2,9 +2,17 @@
 
 A browser-based circuit editor and simulator for the classic Snap Circuits Pro SC-500. Build on a snap grid, test switches and meters, and trace current. The repository name is StapStudio.
 
+## Project library
+
+Choose **Projects** to browse the classic SC-500 manuals, filter by volume or search by number, title or exact part ID. Select a row to open an editable circuit. Undo restores the previous layout. The PDF links open the corresponding manual pages online.
+
+The library covers projects 1–511. The original 24 examples have dedicated checks. The other 487 are drafts. Some projects share a starting circuit and differ in how you interact with it. For multi-step projects, use the manual to change connections. Experiments involving water, touch, drawings or other physical objects need external inputs that the simulator cannot reproduce. The drafts have not been verified against physical hardware. Check the original diagram before assembling a real circuit.
+
+After building, run `node projects.cjs` with Playwright and Chrome installed. This checks loading, inventory, grid bounds, serialization, startup faults and finite solver results for all entries, plus selected display patterns and project browser interactions. These checks do not establish that every circuit produces its intended effect.
+
 ## Run locally
 
-Open `index.html` in a browser with `app.js` and `modules.js` in the same folder. To build a self-contained offline copy, run the following command from the repository root with Node.js 24.
+Open `index.html` in a browser with `app.js`, `projects.js` and `modules.js` in the same folder. To build a self-contained offline copy, run the following command from the repository root with Node.js 24.
 
 ```sh
 node build.cjs
