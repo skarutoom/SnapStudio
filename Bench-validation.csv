@@ -1,0 +1,12 @@
+Project,Check,Simulation reference,Hardware observation,Supply voltage (V),Instrument and mode,Kit revision,Date,Status
+17,Toggle S1,Alarm follows switch,,,,,,Unverified
+19,Press S2 repeatedly,Eight effect states,,,,,,Unverified
+74,Darken then illuminate RP,LED times out then responds to light,,,,,,Unverified
+242,Tune CV and adjust RV,AM tuning and volume response,,,,,,Unverified
+307,Reset and scan,FM tune and reset response,,,,,,Unverified
+308,Record and play,Five second cutoff and playback,,,,,,Unverified
+312,Compare with 308,Amplified playback,,,,,,Unverified
+343,Rectifier,6.64 mA simulated peak,,,,,,Unverified
+344,Center tap,3.83 mA simulated peak,,,,,,Unverified
+345,Diode,7.32 mA simulated peak,,,,,,Unverified
+346,Higher resistance,1.98 mA simulated peak,,,,,,Unverified
