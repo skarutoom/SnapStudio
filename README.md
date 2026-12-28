@@ -1,6 +1,6 @@
 # Snap Studio
 
-A browser-based circuit editor and simulator for the classic Snap Circuits Pro SC-500. Build on a snap grid, test switches and meters, and trace current. The repository name is StapStudio.
+A browser-based circuit editor and simulator for the classic Snap Circuits Pro SC-500. Build on a snap grid, test switches and meters, and trace current. [Open Snap Studio](https://skarutoom.github.io/SnapStudio/).
 
 ## Phones and tablets
 
@@ -30,7 +30,7 @@ Open `SnapStudio.html` or copy it to another computer. The build also writes `gi
 
 In GitHub, open **Settings → Pages** and select **GitHub Actions** as the source. Then open **Actions → Publish Snap Studio → Run workflow** on main. Future pushes to main automatically rebuild and deploy the site. Only the generated site directory is uploaded to Pages.
 
-The expected project URL is https://skarutoom.github.io/StapStudio/ after a successful deployment. Pages availability depends on the repository visibility and GitHub plan.
+The expected project URL is https://skarutoom.github.io/SnapStudio/ after a successful deployment. Pages availability depends on the repository visibility and GitHub plan.
 
 ## Development
 
