@@ -30,6 +30,10 @@ jobs:
         with:
           node-version: 24
       - run: node --check app.js && node --check modules.js && node build.cjs
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          CLARITY_PROJECT_ID: ${{ vars.CLARITY_PROJECT_ID }}
+          CLARITY_ADULT_AUDIENCE: ${{ vars.CLARITY_ADULT_AUDIENCE }}
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
       - name: Run browser regression tests
         run: |
@@ -37,6 +41,7 @@ jobs:
             node "$test.cjs"
           done
           if test -f kits.cjs; then node kits.cjs; fi
+          if test -f analytics.cjs; then node analytics.cjs; fi
       - uses: actions/upload-artifact@v4
         if: github.ref != 'refs/heads/main'
         with:

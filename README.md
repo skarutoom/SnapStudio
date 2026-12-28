@@ -20,6 +20,17 @@ otherwise permitted by applicable law or platform terms.
 
 See the [LICENSE](LICENSE) file for full terms.
 
+## Optional website analytics
+
+The Pages build reads public IDs from GitHub Actions repository variables at build time. An empty configuration keeps analytics and the privacy prompt off. The offline bundle never includes these scripts.
+
+- Set `GA_MEASUREMENT_ID` to the Google Analytics web stream ID beginning with `G-`.
+- Set `CLARITY_PROJECT_ID` to the Microsoft Clarity project ID. The integration also requires `CLARITY_ADULT_AUDIENCE=true`. Leave this unset for sites targeting anyone under 18, following [Microsoft's guidance](https://learn.microsoft.com/en-us/clarity/faq).
+
+Publish a new build after changing these values. The IDs are visible in the hosted page. Never supply credentials. Visitors can opt in separately and change their preferences under **Privacy**. Clarity session replay can capture circuit layouts even with text masking. Review the site's privacy notice, audience and provider settings before enabling collection.
+
+Run `node analytics.cjs` after building to exercise opt-in and withdrawal with mocked providers. Confirm actual reporting in Google Analytics Realtime and the Clarity dashboard after deployment.
+
 ## Choosing a kit
 
 Choose **SC-500 ▾** in Components (under **Parts** on phones). Search by kit, part code or name. Select a kit to change stock without clearing the board, or **All** to mix parts. Unlimited counts remove quantity limits within that selection. The browser remembers the tray separately from circuit files. PDF links open the corresponding manuals online.
