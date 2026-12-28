@@ -130,6 +130,7 @@ function displayD7(p){
 
 // Graphics use 50 drawing units per pitch. Hardware terminals are drawn last.
 const lineArt=(d,c='#fff',width=2)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+const meterResistance=p=>p.value===100?.15:100
 function meterReading(p){
  const scale=p.value===100?1:.01
  const amps=running&&!fault?(p.swapped?1:-1)*(p.peakCurrent??p.i??0):0
@@ -265,7 +266,7 @@ function solve(dt=.02){
     channel.r=channel.v>.75&&(gate.i>.0001||p.latch)?2:1e9
    })
   }else if(id=='M1')branch(9,(p.speed||0)*2.1)
-  else if(id=='M2')branch(p.value===100?.15:100)
+  else if(id=='M2')branch(meterResistance(p))
   else if(['L1','L2','SP'].includes(id))branch(({L1:10,L2:20,SP:8})[id])
  }
  const n=nodes.size,V=new Float64Array(n)
@@ -302,8 +303,8 @@ function solve(dt=.02){
   for(const p of parts)p.commit?.()
   if(parts.some(p=>portNames[p.id]))audioNetwork(edges,n,V)
  }
- for(const {p,start,finish,i} of edges){
-  if(Math.abs(i)>=flowMinimum)p.flows.push({from:i>0?start:finish,to:i>0?finish:start,amps:Math.abs(i)})
+ for(const {p,start,finish,i,v} of edges){
+  if(Math.abs(i)>=flowMinimum)p.flows.push({from:i>0?start:finish,to:i>0?finish:start,amps:Math.abs(i),volts:Math.abs(v)})
  }
  if(running)for(const p of parts){
   if(!p.volts)continue
@@ -418,12 +419,15 @@ function flowName(p,i){
  if(p.id=='RV'&&i==2)return 'Wiper'
  return i+1
 }
+function voltage(v){
+ if(Math.abs(v)<.000005)return '0.00 V'
+ return Math.abs(v)<.1?(v*1000).toFixed(2)+' mV':v.toFixed(2)+' V'
+}
 function flowSummary(p){
  if(!running)return 'Paused'
- if(p.id=='M2'&&meterMessage(p))return meterMessage(p)+' · '+flowAmps(meterReading(p).amps)
- if(p.blocked)return p.blocked+' · '+Math.abs(p.v).toFixed(2)+' V across terminals'
- const lines=p.flows.map(e=>flowName(p,e.from)+' → '+flowName(p,e.to)+' · '+flowAmps(e.amps))
- return lines.length?lines.join('  /  '):'No current ≥ 1 µA'
+ if(p.blocked)return p.blocked+' · '+voltage(Math.abs(p.v))+' · 0 mA'
+ const lines=p.flows.map(e=>flowName(p,e.from)+' → '+flowName(p,e.to)+' · '+voltage(e.volts)+' · '+flowAmps(e.amps))
+ return lines.length?lines.join('  /  '):voltage(Math.abs(p.v))+' · No current ≥ 1 µA'
 }
 function drawFlow(){
  const legend=$('flowLegend')
@@ -460,7 +464,6 @@ function drawFlow(){
  board.insertAdjacentHTML('beforeend','<g pointer-events="none" id="flowLayer">'+out+'</g>')
  legend.textContent=!running?'Simulation paused':(active?(short?'Red · overcurrent':'→ Conventional current'):'No current ≥ 1 µA')+(blocked?' · Amber marks a break':'')
  legend.style.color=short?'#a11b31':'#044959'
- if(sel&&$('readout'))$('readout').textContent=flowSummary(sel)
 }
 
 function drawFlight(){
@@ -502,8 +505,12 @@ function draw(){
  drawFlow()
  if(sel?.id=='M2'&&$('readout')){
   const {amps}=meterReading(sel)
-  $('readout').textContent=!running?'Paused':fault?'Overcurrent':(sel.peakCurrent!=null?'Peak ':'')+(amps<=-1e-6?'−':'')+flowAmps(amps)
- }else if(!showFlow.checked&&$('readout')&&sel){const direction=['M2','M1'].includes(sel.id)?-1:1;$('readout').textContent=(sel.v*direction).toFixed(2)+' V · '+(sel.i*1000*direction).toFixed(2)+' mA'}
+  $('readout').textContent=!running?'Paused':fault?'Overcurrent':(sel.peakCurrent!=null?'Peak ':'')+voltage(amps*meterResistance(sel))+' · '+(amps<=-1e-6?'−':'')+flowAmps(amps)
+ }else if(sel&&$('readout')){
+  const direction=sel.id==='M1'?-1:1
+  $('readout').textContent=showFlow.checked||sel.id==='D7'||!running?flowSummary(sel):
+   voltage(sel.v*direction)+' · '+(sel.i*1000*direction).toFixed(2)+' mA'
+ }
 }
 const snapshot=()=>JSON.stringify(parts.map(({id,x,y,r,on,value,end,fan,swapped})=>({id,x,y,r,swapped:swapped||undefined,on:id=='S2'?false:on,value,end,fan})))
 function remember(){past.push(snapshot());if(past.length>100)past.shift();future=[]}
@@ -523,7 +530,7 @@ function refresh(custom=false){
  $('Undo').disabled=!past.length;$('Redo').disabled=!future.length
  $('Rotate').disabled=!(sel||armed)||jumper(armed);$('Delete').disabled=!sel
  let id=sel?.id
- $('info').innerHTML=endMode?'Click the destination snap':jumper(armed)?(anchor?'Click the second connector':'Click the first connector')+' · Esc to cancel':armed?'Place '+K[armed].name+' · '+orientation*90+'° · R to rotate':sel?`<b>${id} · ${K[id].name}</b>${id=='D7'?'Common + · connect A–G or DP to −':id=='Fan'?'Drop on motor': '<span id="readout"></span>'}${/^J/.test(id)?'<button id="stretch">Set end</button>':''}${['RV','RP','CV','X1'].includes(id)?(id=='RP'?'Light':id=='X1'?'Sound':'Setting')+'<input type="range" id="adjust" value="'+sel.value+'">':''}${id=='M1'?'<button id="fan">'+(sel.fan?'Remove':'Attach')+' fan</button>':''}`:'Drag parts onto the grid · Click a switch to test'
+ $('info').innerHTML=endMode?'Click the destination snap':jumper(armed)?(anchor?'Click the second connector':'Click the first connector')+' · Esc to cancel':armed?'Place '+K[armed].name+' · '+orientation*90+'° · R to rotate':sel?`<b>${id} · ${K[id].name}</b>${id=='D7'?'<span id="readout"></span> Common + · connect A–G or DP to −':id=='Fan'?'Drop on motor': '<span id="readout"></span>'}${/^J/.test(id)?'<button id="stretch">Set end</button>':''}${['RV','RP','CV','X1'].includes(id)?(id=='RP'?'Light':id=='X1'?'Sound':'Setting')+'<input type="range" id="adjust" value="'+sel.value+'">':''}${id=='M1'?'<button id="fan">'+(sel.fan?'Remove':'Attach')+' fan</button>':''}`:'Drag parts onto the grid · Click a switch to test'
  if(sel){
   $('info').insertAdjacentHTML('beforeend','<span id="moduleStatus"></span>')
   if(id=='X1'&&!parts.some(p=>p.id=='U6')){
@@ -912,7 +919,7 @@ try{
 }
 setInterval(()=>{
  if(!running||!parts.some(p=>/^C|^Q3|^U|^FM|^S3|^T1|^M1|^WC/.test(p.id)))return
- let flowBefore=showFlow.checked?parts.map(flowSummary):null
+ let flowBefore=showFlow.checked||sel?.id==='D7'?parts.map(flowSummary):null
  let before=parts.map(p=>p.v),active=parts.map(p=>p.active),speeds=parts.map(p=>p.speed||0)
  if(parts.some(p=>p.id=='T1')){
   let light=0
