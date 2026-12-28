@@ -22,10 +22,10 @@ See the [LICENSE](LICENSE) file for full terms.
 
 ## Optional website analytics
 
-The Pages workflow sets public Google IDs at build time and reads optional Clarity settings from repository variables. An empty configuration keeps analytics and the privacy prompt off. The offline bundle never includes these scripts.
+The Pages workflow sets public Google IDs at build time. An empty configuration keeps analytics and the privacy prompt off. The offline bundle never includes these scripts.
 
 - The hosted build loads container `GTM-W2QNF5L3` after consent. It routes to GA4 stream `G-Q55WEN8W05`. Keep the container limited to analytics. Leave `GTM_CONTAINER_ID` empty to use the direct GA4 loader instead.
-- Set `CLARITY_PROJECT_ID` to the Microsoft Clarity project ID. The integration also requires `CLARITY_ADULT_AUDIENCE=true`. Leave this unset for sites targeting anyone under 18, following [Microsoft's guidance](https://learn.microsoft.com/en-us/clarity/faq).
+- Microsoft Clarity is disabled because SnapStudio targets students under 18. The build omits its project ID, provider domains and consent option from the hosted page. See [Microsoft’s guidance](https://learn.microsoft.com/en-us/clarity/faq).
 
 Publish a new build after changing these values. The IDs are visible in the hosted page. Never supply credentials. Visitors can opt in separately and change their preferences under **Privacy**. Clarity session replay can capture circuit layouts even with text masking. Review the site's privacy notice, audience and provider settings before enabling collection.
 

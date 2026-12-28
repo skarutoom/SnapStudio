@@ -33,8 +33,9 @@ jobs:
         env:
           GA_MEASUREMENT_ID: G-Q55WEN8W05
           GTM_CONTAINER_ID: GTM-W2QNF5L3
-          CLARITY_PROJECT_ID: ${{ vars.CLARITY_PROJECT_ID }}
-          CLARITY_ADULT_AUDIENCE: ${{ vars.CLARITY_ADULT_AUDIENCE }}
+          # Clarity must remain disabled for the student audience.
+          CLARITY_PROJECT_ID: '100613sli8v'
+          CLARITY_ADULT_AUDIENCE: 'false'
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
       - name: Run browser regression tests
         run: |
