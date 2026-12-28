@@ -112,15 +112,15 @@ function printedPart(p){
 function displayD7(p){
  const names=['+','A','B','C','D','E','F','G','DP']
  const on=i=>running&&!fault&&p.seg?.[i]
- const red='#c61e2b'
+ const red='#c61e2b',off='#282c32'
  let b=rect(-12,-10,124,175,'#5f6b77',12)+rect(-12,-12,124,174,'#e4e6e5',12)+rect(-10,-10,120,170,'url(#resin)',11)
  b+='<path d="M0 0L42 39 M100 0L72 42 M0 50H28 M0 100H28 M0 150L42 111 M100 50L83 75H70 M100 100H72 M100 150L82 132" stroke="#cf4245" stroke-width="1.3" fill="none"/>'
  const centers=[[50,39,0],[73,57,90],[73,93,90],[50,111,0],[27,93,90],[27,57,90],[50,75,0]]
  centers.forEach(([x,y,a],i)=>{
   const w=a?16:21
-  b+='<g transform="translate('+x+' '+y+') rotate('+a+')"><path d="M-'+w+' 0 l5 -5 H'+(w-5)+' L'+w+' 0 l-5 5 H-'+(w-5)+'Z" fill="'+(on(i)?'#ff2029':'#ba393e')+'" stroke="#fff" stroke-width=".7" '+(on(i)?'style="filter:drop-shadow(0 0 4px #ff1717)"':'opacity=".51"')+'/></g>'
+  b+='<g transform="translate('+x+' '+y+') rotate('+a+')"><path d="M-'+w+' 0 l5 -5 H'+(w-5)+' L'+w+' 0 l-5 5 H-'+(w-5)+'Z" fill="'+(on(i)?'#ff2029':off)+'" stroke="#fff" stroke-width=".7" '+(on(i)?'style="filter:drop-shadow(0 0 4px #ff1717)"':'')+'/></g>'
  })
- b+=circle(82,132,6,on(7)?'#ff172b':'#c47a7d')+label(48,147,'D7','#232831',19)
+ b+=circle(82,132,6,on(7)?'#ff172b':off)+label(48,147,'D7','#232831',19)
  const locations=[[50,27],[0,23],[100,23],[100,124],[23,155],[0,125],[0,75],[100,75],[79,153]]
  pins(make('D7',0,0)).forEach(([x,y],i)=>{
   b+='<g><title>'+names[i]+'</title>'+snap(x*50,y*50)+'</g>'+label(...locations[i],names[i],red,i?11:15)
