@@ -1,11 +1,12 @@
 const fs=require('node:fs')
 const {createHash}=require('node:crypto')
-module.exports=function hosted(html,{GA_MEASUREMENT_ID:ga='',CLARITY_PROJECT_ID:clarity='',CLARITY_ADULT_AUDIENCE:adult=''}={}){
+module.exports=function hosted(html,{GA_MEASUREMENT_ID:ga='',GTM_CONTAINER_ID:gtm='',CLARITY_PROJECT_ID:clarity='',CLARITY_ADULT_AUDIENCE:adult=''}={}){
  if(adult!=='true')clarity=''
+ if(gtm&&(!ga||!/^GTM-[A-Z0-9]{5,15}$/.test(gtm)))throw Error('Invalid GTM container or missing GA4 ID')
  if(!ga&&!clarity)return html
  if(ga&&!/^G-[A-Z0-9]{6,20}$/.test(ga))throw Error('Invalid GA_MEASUREMENT_ID')
  if(clarity&&!/^[a-z0-9]{5,24}$/.test(clarity))throw Error('Invalid CLARITY_PROJECT_ID')
- const script='('+analytics.toString().replace(/\r\n?/g,'\n')+')('+JSON.stringify({ga,clarity})+')'
+ const script='('+analytics.toString().replace(/\r\n?/g,'\n')+')('+JSON.stringify({ga,gtm,clarity})+')'
  const hash=createHash('sha256').update(script).digest('base64')
  const scripts=["'sha256-"+hash+"'"],network=[]
  if(ga){
@@ -21,9 +22,9 @@ module.exports=function hosted(html,{GA_MEASUREMENT_ID:ga='',CLARITY_PROJECT_ID:
   .replace('</html>',()=>'<script>'+script+'</script></html>')
 }
 
-function analytics({ga,clarity}){
+function analytics({ga,gtm,clarity}){
  if(location.origin!=='https://skarutoom.github.io'||!location.pathname.startsWith('/SnapStudio/'))return
- const key='snapstudio.analytics.v1.'+ga+'.'+clarity
+ const key='snapstudio.analytics.v1.'+ga+'.'+gtm+'.'+clarity
  const dialog=document.createElement('dialog')
  dialog.id='privacy'
  dialog.setAttribute('aria-labelledby','privacyHeading')
@@ -62,9 +63,16 @@ function analytics({ga,clarity}){
    window.dataLayer=window.dataLayer||[]
    window.gtag=function(){window.dataLayer.push(arguments)}
    window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})
-   window.gtag('js',new Date())
-   window.gtag('config',ga,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:'',cookie_domain:'none',cookie_path:'/SnapStudio/'})
-   load('https://www.googletagmanager.com/gtag/js?id='+ga)
+   const settings={allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:'',cookie_domain:'none',cookie_path:'/SnapStudio/'}
+   if(gtm){
+    window.gtag('set',settings)
+    window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'})
+    load('https://www.googletagmanager.com/gtm.js?id='+gtm)
+   }else{
+    window.gtag('js',new Date())
+    window.gtag('config',ga,settings)
+    load('https://www.googletagmanager.com/gtag/js?id='+ga)
+   }
   }
   if(clarity&&chosen.clarity){
    document.body.setAttribute('data-clarity-mask','true')

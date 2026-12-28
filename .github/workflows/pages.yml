@@ -31,7 +31,8 @@ jobs:
           node-version: 24
       - run: node --check app.js && node --check modules.js && node build.cjs
         env:
-          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          GA_MEASUREMENT_ID: G-Q55WEN8W05
+          GTM_CONTAINER_ID: GTM-W2QNF5L3
           CLARITY_PROJECT_ID: ${{ vars.CLARITY_PROJECT_ID }}
           CLARITY_ADULT_AUDIENCE: ${{ vars.CLARITY_ADULT_AUDIENCE }}
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
