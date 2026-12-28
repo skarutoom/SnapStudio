@@ -7,8 +7,11 @@ A browser-based circuit editor and simulator for the classic Snap Circuits Pro S
 Copyright © 2026 Silver Karutoom. All rights reserved.
 
 SnapStudio is proprietary software made freely available
-for personal and educational use through its official
-hosted application.
+for personal and educational use online and offline.
+You may run an unmodified official copy locally for
+non-commercial personal or educational use. Schools may
+keep local copies on managed devices. You may share your
+own circuit designs.
 
 The source code is not open source. Unauthorized copying,
 modification, redistribution, commercial use, rebranding,
@@ -17,7 +20,7 @@ otherwise permitted by applicable law or platform terms.
 
 See the [LICENSE](LICENSE) file for full terms.
 
-## Development preview
+## Choosing a kit
 
 Choose **SC-500 ▾** in Components (under **Parts** on phones). Search by kit, part code or name. Select a kit to change stock without clearing the board, or **All** to mix parts. Unlimited counts remove quantity limits within that selection. The browser remembers the tray separately from circuit files. PDF links open the corresponding manuals online.
 
@@ -41,7 +44,7 @@ After building, run `node projects.cjs` with Playwright and Chrome installed. Th
 
 ## Run locally (authorized developers)
 
-The public license covers the hosted application only. Local builds and offline previews are for separately authorized use.
+The offline permission covers unmodified copies of the official app. These development instructions do not grant permission to modify, redistribute or independently host SnapStudio.
 
 Open `index.html` in a browser with `partHelp.js`, `kits.js`, `extensions.js`, `app.js`, `projects.js` and `modules.js` in the same folder. To build a self-contained offline copy, run the following command from the repository root with Node.js 24.
 

@@ -1,5 +1,5 @@
 SnapStudio – Proprietary Software License
-Version 1.0
+Version 1.1
 
 Copyright (c) 2026 Silver Karutoom
 All Rights Reserved.
@@ -15,20 +15,31 @@ protected by applicable law.
 2. Permitted Use
 
 Users are granted a limited, non-exclusive, non-transferable,
-royalty-free license to access and use SnapStudio through
-its official hosted website for personal, educational and
-non-commercial purposes.
+royalty-free license to use SnapStudio through its official
+hosted website for personal, educational and non-commercial
+purposes.
 
 Educational institutions, teachers and students may use
-the officially hosted application free of charge for
-educational activities.
+SnapStudio free of charge for non-commercial educational
+activities, online or offline.
+
+For non-commercial personal or educational use, users may
+save and run unmodified copies of the official application
+locally on devices they own or control. Educational institutions
+may keep local copies on devices they manage for these purposes.
+All copyright and license notices must remain intact.
+
+Offline use means opening the application directly on a
+device. It does not permit sharing the application with
+others or serving it over a network, including a private
+or school network.
 
 Users may create, save and share their own circuit designs
 using the application's intended functionality.
 
 3. Restrictions
 
-Except where expressly permitted by applicable law,
+Except as expressly permitted by Section 2, applicable law,
 applicable third-party licenses or binding platform terms,
 no person or organization may, without prior written
 permission from the copyright holder:
@@ -36,7 +47,8 @@ permission from the copyright holder:
 - Copy, reproduce or redistribute the software.
 - Modify or create derivative works of the software.
 - Repackage, rebrand or publish the software.
-- Host or deploy independent copies of the application.
+- Independently host the application or make it available
+  through a public or private server.
 - Sell, sublicense, rent or commercially exploit the software.
 - Incorporate protected portions of the software into
   another product or service.
