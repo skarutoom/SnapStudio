@@ -143,13 +143,21 @@
 #aboutSource{color:#18549c}
 #aboutPart form{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #aboutPart button{margin-left:auto}
+#openLicense{display:inline;padding:4px 2px;color:#18549c;font:inherit;text-decoration:underline;border:none;background:none}
+#licenseDialog{width:min(580px,94vw);max-height:88dvh;padding:16px}
+#licenseDialog form{justify-content:space-between}
+#licenseText{max-height:60dvh;overflow:auto;white-space:pre-wrap;line-height:1.55;margin-top:12px}
 .copyright{flex:none;color:#52647a;font-size:11px;white-space:nowrap}
 @media(max-width:600px){footer{flex-wrap:wrap;row-gap:2px}.copyright{flex-basis:100%;text-align:center}}
 </style>
 <header><i style="background:#ff632d;border-radius:11px;width:39px;height:39px"><svg width="26" height="28" viewBox="0 0 26 28"><path fill="white" d="M15 1 3 16h9l-2 11 13-16h-9Z"/></svg></i><strong>Snap Studio</strong><div class="sep"></div><button id="partsButton">Parts</button><button id="browse">Projects</button><select id="project" aria-label="Example circuits"><option>Simple lamp</option><option>Electric fan</option><option>Push-button LED</option><option>Blank circuit</option><option>#17 · Alarm</option><option disabled>Custom circuit</option><option>#19 · Space war</option><option>#74 · Light timer</option><option>#242 · AM radio</option><option>#307 · FM radio</option><option>#312 · Recorder</option><option>#343 · Rectifier</option><option>#308 · Record &amp; play</option><option>#344 · Center tap</option><option>#345 · Diode</option><option>#346 · 5.1 kΩ</option><option>#329 · Display L</option><option>#1 · Electric light</option><option>#2 · DC motor</option><option>#5 · Series fan</option><option>#7 · LED</option><option>#8 · Reversed LED</option><option>#102 · Series batteries</option><option>#109 · Blow out lamp</option><option>#328 · SCR latch</option><option>#341 · Relay LEDs</option><option>#75 · Sound trigger</option><option>#11 · Flying saucer</option><option>#12 · Reduced lift</option></select><div style="flex:1"></div><button id="help" title="Help"></button><button id="openFile" title="Open circuit"></button><input hidden type="file" id="file" accept=".json"><button id="save" title="Save circuit"></button><button id="run"></button></header>
 <dialog id="partsPanel" aria-label="Components"></dialog><main><aside><div class="row"><h2>Components</h2><button id="closeParts">Done</button><button id="chooseKit" title="Choose kit">SC-500</button></div><div style="position:relative"><i id="glass" style="position:absolute;top:11px;left:11px"></i><input id="search" placeholder="Search components" type="search"></div><select id="category" aria-label="Filter components"><option>All categories</option></select><label class="stock">Unlimited parts<input type="checkbox" role="switch" id="unlimited"></label><label class="stock">Unlimited grid<input type="checkbox" role="switch" id="infiniteGrid"></label><label class="stock">Show current<input type="checkbox" role="switch" id="showFlow"></label><small id="flowLegend" hidden></small><div id="list"></div></aside>
 <section><svg id="board" viewBox="0 0 620 490"></svg><div class="bar" id="tools"></div><div class="bar" id="info"></div><div class="bar" style="top:18px;right:16px;padding-left:12px;gap:8px;font-size:12px" id="recorder"></div><div class="bar" id="zoom"></div></section></main>
-<footer><span id="state"></span><div class="sep"></div><span id="status"></span><span style="margin-left:auto" id="count"></span><span class="hide" id="gridSize">· &nbsp; 10 × 7 grid</span><small class="copyright">© 2026 Snap Studio</small></footer>
+<footer><span id="state"></span><div class="sep"></div><span id="status"></span><span style="margin-left:auto" id="count"></span><span class="hide" id="gridSize">· &nbsp; 10 × 7 grid</span><small class="copyright">© 2026 Silver Karutoom · <button id="openLicense">License</button></small></footer>
+<dialog id="licenseDialog" aria-labelledby="licenseTitle">
+<form method="dialog" class="row"><h2 id="licenseTitle">SnapStudio license</h2><button autofocus>Close</button></form>
+<div id="licenseText"><a href="LICENSE">Read the proprietary software license</a></div>
+</dialog>
 <svg id="ghost" hidden style="display:none"></svg>
 <dialog id="aboutPart" aria-labelledby="aboutTitle" aria-describedby="aboutText">
 <h2 id="aboutTitle"></h2><div id="aboutArt" aria-hidden="true"></div>

@@ -7,7 +7,8 @@ const html=fs.readFileSync('index.html','utf8').replace(/<script src="(partHelp|
  return '<script>'+code+'</script>'
 })
 if(hashes.length!==6||!html.includes("script-src 'self'"))throw Error('Missing application scripts or policy')
-const bundle=html.replace("script-src 'self'","script-src "+hashes.join(' '))
+const license=fs.readFileSync('LICENSE','utf8').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;')
+const bundle=html.replace('<a href="LICENSE">Read the proprietary software license</a>',()=>license).replace("script-src 'self'","script-src "+hashes.join(' '))
 fs.writeFileSync('SnapStudio.html',bundle)
 fs.mkdirSync('github-pages',{recursive:true})
 fs.writeFileSync('github-pages/index.html',bundle)

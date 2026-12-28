@@ -959,7 +959,12 @@ window.onblur=document.onpointercancel=()=>{
  cancelDrag()
  if(update)refresh()
 }
+$('openLicense').onclick=()=>{
+ $('licenseDialog').showModal()
+ $('licenseText').scrollTop=0
+}
 document.onkeydown=e=>{
+ if($('licenseDialog').open)return
  if($('aboutPart').open||$('kitDialog').open||panel.open||$('guide').open||$('library').open||e.target.matches('input,select'))return
  let key=e.key.toLowerCase()
  if(key=='escape')cancelPlacement()

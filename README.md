@@ -2,6 +2,21 @@
 
 A browser-based circuit editor and simulator for the classic Snap Circuits Pro SC-500. Build on a snap grid, test switches and meters, and trace current. [Open Snap Studio](https://skarutoom.github.io/SnapStudio/).
 
+## License
+
+Copyright © 2026 Silver Karutoom. All rights reserved.
+
+SnapStudio is proprietary software made freely available
+for personal and educational use through its official
+hosted application.
+
+The source code is not open source. Unauthorized copying,
+modification, redistribution, commercial use, rebranding,
+or independent hosting is prohibited, except where
+otherwise permitted by applicable law or platform terms.
+
+See the [LICENSE](LICENSE) file for full terms.
+
 ## Development preview
 
 Choose **SC-500 ▾** in Components (under **Parts** on phones). Search by kit, part code or name. Select a kit to change stock without clearing the board, or **All** to mix parts. Unlimited counts remove quantity limits within that selection. The browser remembers the tray separately from circuit files. PDF links open the corresponding manuals online.
@@ -24,7 +39,9 @@ The library covers projects 1–511. The original 24 examples have dedicated che
 
 After building, run `node projects.cjs` with Playwright and Chrome installed. This checks loading, inventory, grid bounds, serialization, startup faults and finite solver results for all entries, plus selected display patterns and project browser interactions. These checks do not establish that every circuit produces its intended effect.
 
-## Run locally
+## Run locally (authorized developers)
+
+The public license covers the hosted application only. Local builds and offline previews are for separately authorized use.
 
 Open `index.html` in a browser with `partHelp.js`, `kits.js`, `extensions.js`, `app.js`, `projects.js` and `modules.js` in the same folder. To build a self-contained offline copy, run the following command from the repository root with Node.js 24.
 
