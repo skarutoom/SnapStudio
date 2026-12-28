@@ -10,6 +10,7 @@ const {chromium}=require('playwright')
  const check=(v,msg)=>{if(!v)throw Error(msg)}
  const spec={U1:'10 01 21 20 00',U2:'10 01 21 00 20',U3:'00 11 20 01 21',U4:'21 00 01 10 20',U5:'10 00 11 20',FM:'20 00 10',T1:'00 20 01 21 11',S3:'00 02 20 22 21 10',U6:'20 12 21 02 22 00 01',D7:'10 00 20 22 03 02 01 21 23'}
  for(const id of Object.keys(K)){
+  if(extraNames[id])continue // Extended terminal maps are checked in kits.cjs.
   let expected=(spec[id]||'00 20').split(' ').map(a=>[+a[0],+a[1]])
   if(/^Q/.test(id))expected.push([1,1])
   if(id=='RV')expected.push([1,-1])

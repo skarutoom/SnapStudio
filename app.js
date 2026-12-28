@@ -24,22 +24,24 @@ add('Resistors','#996445',[...ohms.map((r,i)=>['R'+(i+1),(i?r/1000+'k':r)+'Ω re
 add('Capacitors','#945ac6',[...caps.map((c,i)=>['C'+(i+1),c+'µF capacitor']),['CV','Variable capacitor']])
 add('Semiconductors','#188f84',[['D3','1N4001 diode'],['Q1','PNP transistor'],['Q2','NPN transistor'],['Q3','SCR']])
 add('Modules','#436491',[['M2','Analog meter'],['S3','Relay'],['T1','Transformer'],['A1','Antenna coil'],['FM','FM module'],...['Music','Alarm','Space war','Power amp','High frequency','Recording'].map((s,i)=>['U'+(i+1),s+' IC'])])
-const approx=id=>portNames[id]||/^(X1|A1)/.test(id)||/^(Q|D7|S3|M2|SP|WC|CV)/.test(id)
+installParts()
+const approx=id=>extraNames[id]||portNames[id]||/^(X1|A1)/.test(id)||/^(Q|D7|S3|M2|SP|WC|CV)/.test(id)
 let parts=[],sel,armed,drag,endMode,running=true,z=1,past=[],future=[],fault=false,current=0,pan=[0,0]
-const make=(id,x,y,r=0)=>({id,x,y,r,on:false,value:id=="M2"||id=="X1"?0:50})
+const make=(id,x,y,r=0)=>({id,x,y,r,on:false,value:controllerIds.includes(id)||id==="M2"||id=="X1"?0:50})
 function pins(p){
  let {id,x,y,r}=p,l=K[id].len,a=[[0,0],[l,0]]
  if(/^W[1-7]/.test(id))a=Array.from({length:l+1},(_,i)=>[i,0])
  if(portNames[id])a=coords[id]
+ if(extraPins[id])a=extraPins[id]
  if(id=='Fan')a=[[0,0]]
- if(id.startsWith('Q'))a.push([1,1])
+ if(/^Q[123]$/.test(id))a.push([1,1])
  if(id=='RV')a.push([1,-1])
  if(id=='D7')a=[[1,0],[0,0],[2,0],[2,2],[0,3],[0,2],[0,1],[2,1],[2,3]]
  if(p.end)return [[x,y],p.end]
  return a.map(([u,v])=>[[x+u,y+v],[x-v,y+u],[x-u,y-v],[x+v,y-u]][r])
 }
 let anchor=null,hoverPeg=null,orientation=0
-const jumper=id=>id=='JR'||id=='JB'
+const jumper=id=>id=='JR'||id=='JB'||!!leads[id]
 const validPoint=pt=>pt.every(Number.isSafeInteger)
 function movePart(part,next){
  const old=pins(part),updated=pins(next)
@@ -166,6 +168,7 @@ function art(p){
  const {id,on}=p
  if(id=='D7')return displayD7(p)
  if(portNames[id])return moduleArt(p)
+ if(extraNames[id]&&!leads[id])return extensionArt(p)
  const printed=printedPart(p);if(printed)return printed
  if(jumper(id))return p.end?cable(id,(p.end[0]-p.x)*50,(p.end[1]-p.y)*50):cable(id,100,0)
  if(id=='Fan')return '<g transform="translate(-50 0)">'+rotor(p,true)+'</g>'
@@ -237,7 +240,8 @@ function solve(dt=.02){
    dynamic.push(()=>{d.r=d.v>drop?r:1e9})
   }
   if(/^W\d/.test(id))ports.slice(1).forEach((_,i)=>branch(.01,0,i,i+1))
-  else if(/^J/.test(id)||(['S1','S2'].includes(id)&&p.on))branch(.02)
+  else if(jumper(id)||(['S1','S2'].includes(id)&&p.on))branch(.02)
+  else if(extraNames[id])extensionCircuit(p,branch,diode,dynamic,dt)
   else if(portNames[id])moduleBranches(p,branch,dynamic,dt)
   else if(id=='A1')branch(8)
   else if(id=='X1')branch(1000+90*value)
@@ -301,14 +305,14 @@ function solve(dt=.02){
    rec.micConnected=!!mic&&Math.abs(rec.volts()[5]-rec.volts()[6])<1.1&&Math.abs(mic.volts()[0])>.1
   }
   for(const p of parts)p.commit?.()
-  if(parts.some(p=>portNames[p.id]))audioNetwork(edges,n,V)
+  if(parts.some(p=>portNames[p.id]||soundIds.includes(p.id)||p.id==='U32'))audioNetwork(edges,n,V)
  }
  for(const {p,start,finish,i,v} of edges){
   if(Math.abs(i)>=flowMinimum)p.flows.push({from:i>0?start:finish,to:i>0?finish:start,amps:Math.abs(i),volts:Math.abs(v)})
  }
  if(running)for(const p of parts){
   if(!p.volts)continue
-  if(/^S[12]$/.test(p.id)&&!p.on){
+  if((/^S[12]$/.test(p.id)||switches.includes(p.id)&&!extraPins[p.id])&&!p.on){
    p.v=p.volts()[0]
    if(Math.abs(p.v)>.05)p.blocked='Open switch'
   }
@@ -319,10 +323,10 @@ function solve(dt=.02){
   if(!main)continue
   p.v=v;p.i=i
   let a=Math.abs(i),id=p.id
-  if(id=='B1'){current+=Math.max(0,-i);if(a>1)fault=true}
+  if(sources[id]){current+=Math.max(0,-i);if(a>1)fault=true}
   if(id=='Q3')p.latch=i>.001
   if(id=='M2')p.peakCurrent=null
-  if(id=='M1'){
+  if(id=='M1'||motors.includes(id)){
    const speed=p.speed||0
    if(p.fan&&speed>.65&&a<.002&&!fault){
     p.fan=false
@@ -335,21 +339,76 @@ function solve(dt=.02){
    p.speed=Math.max(-2,Math.min(2,speed+torque*dt/(p.fan?.75:.22)))
    if(Math.abs(p.speed)<.002&&a<.001)p.speed=0
   }
-  if(id=='SP'&&ctx&&!p.signal&&Math.abs(i-(p.lastI||0))>.01&&!fault){
+  if(['SP','SP2','SP3','Horn'].includes(id)&&ctx&&!p.signal&&Math.abs(i-(p.lastI||0))>.01&&!fault){
    const click=ctx.createOscillator(),gain=ctx.createGain()
    click.frequency.value=180;gain.gain.value=.025
    gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.035)
    click.connect(gain).connect(ctx.destination);click.start();click.stop(ctx.currentTime+.04)
   }
+  if(['SP','SP2','SP3','Horn'].includes(id)&&Math.abs(i)>.0001&&!p.signal){
+   if(id==='Horn'){p.signal=id;p.level=Math.abs(v)}
+  }
   p.lastI=i
   if(id.startsWith('C')||id=='WC')p.charge=v
-  p.power=Math.min(1,/^D/.test(id)?Math.max(0,i)*100:id=='S3'?+(Math.abs(v)>2.2):id=='M1'?Math.max(0,(Math.abs(v)-.6)/2.2):id.startsWith('L')?(v/(id=='L1'?3:6))**2:a*10)
+  p.power=Math.min(1,twoColor.includes(id)?a*100:/^D/.test(id)?Math.max(0,i)*100:id=='S3'?+(Math.abs(v)>2.2):id=='M1'?Math.max(0,(Math.abs(v)-.6)/2.2):id.startsWith('L')?(v/(id=='L1'?3:id=='L4'?4.5:6))**2:a*10)
  }
 }
 const board=$('board'),project=$('project'),ghost=$('ghost')
 const unlimited=$('unlimited')
 try{unlimited.checked=localStorage.getItem('snapUnlimited')==='1'}catch{}
-const stock=id=>K[id].n-parts.filter(p=>p.id===id||id==='Fan'&&p.fan).length
+const toggleable=id=>id==='S1'||switches.includes(id)||manualInputs.includes(id)
+const allStock=Object.fromEntries(Object.keys(K).map(id=>[id,Math.max(1,...Object.values(kits).map(k=>k.stock[id]||0))]))
+let kitId='SC500'
+try{
+ const saved=localStorage.getItem('snapKit')
+ if(saved==='All'||Object.hasOwn(kits,saved))kitId=saved
+}catch{}
+function kitStock(){return kitId==='All'?allStock:kits[kitId].stock}
+function kitLabel(){ $('chooseKit').textContent=kitId==='SC500'?'SC-500 ▾':kitId+' ▾' }
+kitLabel()
+function listKits(){
+ const query=$('kitQuery').value.toLowerCase().replace(/[- ]/g,'')
+ const rows=document.createDocumentFragment()
+ const all={title:'All modeled components',stock:allStock}
+ for(const [id,kit] of Object.entries({All:all,...kits})){
+  const ids=Object.keys(kit.stock)
+  const names=ids.map(k=>k+' '+(K[k]?.name||referenceParts[k]||''))
+  if(![id,kit.title,...names].some(s=>s.toLowerCase().replace(/[- ]/g,'').includes(query)))continue
+  const row=document.createElement('article'),button=document.createElement('button')
+  button.setAttribute('aria-pressed',String(kitId===id))
+  const detail=document.createElement('small')
+  const missing=ids.filter(k=>!K[k])
+  detail.textContent=(ids.length-missing.length)+' modeled types'+(missing.length?' · Reference only: '+missing.map(k=>k+' '+referenceParts[k]).join(', '):'')
+  button.append(id+' · '+kit.title,detail)
+  button.onclick=()=>{
+   kitId=id
+   try{localStorage.setItem('snapKit',id)}catch{}
+   $('category').selectedIndex=0
+   $('search').value=''
+   $('kitDialog').close()
+   kitLabel()
+   cancelPlacement()
+   $('list').scrollTop=0
+  }
+  row.append(button)
+  if(kit.url){
+   const link=document.createElement('a')
+   link.href=kit.url
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+   link.textContent='PDF ↗'
+   row.append(link)
+  }
+  rows.append(row)
+ }
+ $('kitList').replaceChildren(rows.childElementCount?rows:'No matching kits')
+ $('kitList').scrollTop=0
+}
+$('chooseKit').onclick=()=>{$('kitQuery').value='';listKits();$('kitDialog').showModal()}
+$('kitQuery').oninput=listKits
+$('closeKits').onclick=()=>$('kitDialog').close()
+
+const stock=id=>(kitStock()[id]||0)-parts.filter(p=>p.id===id||id==='Fan'&&p.fan).length
 const remaining=id=>unlimited.checked?Infinity:Math.max(0,stock(id))
 unlimited.onchange=()=>{
  try{localStorage.setItem('snapUnlimited',unlimited.checked?'1':'0')}catch{}
@@ -358,6 +417,8 @@ unlimited.onchange=()=>{
 }
 for(let g of new Set(Object.values(K).map(k=>k.group)))$('category').add(new Option(g))
 function preview(id){
+ if(devices[id])return '<svg viewBox="-22 -22 250 210">'+art(make(id,0,0))+'</svg>'
+ if(extraNames[id])return '<svg viewBox="-25 -78 150 155">'+art(make(id,0,0))+'</svg>'
  if(id=='M2')return '<svg viewBox="-20 -99 140 120">'+art(make(id,0,0))+'</svg>'
  if(id=='Fan')return '<svg viewBox="-55 -55 110 110">'+art(make(id,0,0))+'</svg>'
  if(id=='D7')return '<svg viewBox="-18 -18 136 188">'+displayD7(make(id,0,0))+'</svg>'
@@ -368,7 +429,7 @@ function preview(id){
  return '<svg viewBox="-25 -50 '+(w+50)+' '+((id=='D7'||portNames[id])?180:/^Q|S3/.test(id)?120:100)+'">'+art(make(id,0,0))+'</svg>'
 }
 function library(){
- $('list').innerHTML=Object.entries(K).filter(([id,k])=>(!$('category').selectedIndex||k.group==$('category').value)&&(id+' '+k.name).toLowerCase().includes($('search').value.toLowerCase())).map(([id,k])=>`<div data-card="${id}" class="card ${armed==id?'chosen':''}" style="opacity:${remaining(id)?1:.45}"><div class="row"><span class="tag">${id}</span><small>${unlimited.checked?'∞':stock(id)<0?(-stock(id))+' extra':'× '+remaining(id)}</small></div>${preview(id)}${k.name}${approx(id)?' ≈':''}</div>`).join('')||'No matching parts'
+ $('list').innerHTML=Object.entries(K).filter(([id,k])=>kitStock()[id]&&(!$('category').selectedIndex||k.group==$('category').value)&&(id+' '+k.name).toLowerCase().includes($('search').value.toLowerCase())).map(([id,k])=>`<div data-card="${id}" class="card ${armed==id?'chosen':''}" style="opacity:${remaining(id)?1:.45}"><div class="row"><span class="tag">${id}</span><small>${unlimited.checked?'∞':stock(id)<0?(-stock(id))+' extra':'× '+remaining(id)}</small></div>${preview(id)}${k.name}${approx(id)?' ≈':''}</div>`).join('')||'No matching parts'
 }
 $('category').onchange=$('search').oninput=library
 const infiniteGrid=$('infiniteGrid')
@@ -413,6 +474,7 @@ function flowAmps(a){
 }
 function flowName(p,i){
  if(p.id=='M2')return i===Number(!!p.swapped)?'−':'+'
+ if(gatePins[p.id])return gatePins[p.id][i]
  if(portNames[p.id])return portNames[p.id][i]
  if(p.id=='D7')return ['+','A','B','C','D','E','F','G','DP'][i]
  if(/^W/.test(p.id))return i+1
@@ -500,7 +562,7 @@ function draw(){
  if(issue&&!warn)warn='M2 · '+meterMessage(issue)+' · '+(meterReading(issue).reversed?'Swap leads':'Use HIGH range')
  $('state').textContent=!running?'Paused':fault?'Short circuit':warn?'Warning':current>1e-6?'●  Powered':'●  Idle'
  $('state').style.color=fault||warn?'#c73c21':'#078259'
- $('status').textContent=!running?'Simulation paused':fault?'Excess battery current · check wiring':warn||(!parts.some(p=>p.id=='B1')?'Add a battery':current>1e-6?(current*1000).toFixed(1)+' mA from batteries':'Open circuit')
+ $('status').textContent=!running?'Simulation paused':fault?'Excess battery current · check wiring':warn||(!parts.some(p=>sources[p.id])?'Add a battery':current>1e-6?(current*1000).toFixed(1)+' mA from batteries':'Open circuit')
  if($('moduleStatus'))$('moduleStatus').textContent=sel?.id=='M2'?meterMessage(sel):moduleInfo(sel)
  drawFlow()
  if(sel?.id=='M2'&&$('readout')){
@@ -530,7 +592,7 @@ function refresh(custom=false){
  $('Undo').disabled=!past.length;$('Redo').disabled=!future.length
  $('Rotate').disabled=!(sel||armed)||jumper(armed);$('Delete').disabled=!sel
  let id=sel?.id
- $('info').innerHTML=endMode?'Click the destination snap':jumper(armed)?(anchor?'Click the second connector':'Click the first connector')+' · Esc to cancel':armed?'Place '+K[armed].name+' · '+orientation*90+'° · R to rotate':sel?`<b>${id} · ${K[id].name}</b>${id=='D7'?'<span id="readout"></span> Common + · connect A–G or DP to −':id=='Fan'?'Drop on motor': '<span id="readout"></span>'}${/^J/.test(id)?'<button id="stretch">Set end</button>':''}${['RV','RP','CV','X1'].includes(id)?(id=='RP'?'Light':id=='X1'?'Sound':'Setting')+'<input type="range" id="adjust" value="'+sel.value+'">':''}${id=='M1'?'<button id="fan">'+(sel.fan?'Remove':'Attach')+' fan</button>':''}`:'Drag parts onto the grid · Click a switch to test'
+ $('info').innerHTML=endMode?'Click the destination snap':jumper(armed)?(anchor?'Click the second connector':'Click the first connector')+' · Esc to cancel':armed?'Place '+K[armed].name+' · '+orientation*90+'° · R to rotate':sel?`<b>${id} · ${K[id].name}</b>${id=='D7'?'<span id="readout"></span> Common + · connect A–G or DP to −':id=='Fan'?'Drop on motor': '<span id="readout"></span>'}${jumper(id)?'<button id="stretch">Set end</button>':''}${controlValue(id)?(id=='RP'||optical.includes(id)?'Light':id=='X1'?'Sound':['M5','M6'].includes(id)?'Range':'Setting')+'<input type="range" id="adjust" value="'+sel.value+'">':''}${id=='M1'?'<button id="fan">'+(sel.fan?'Remove':'Attach')+' fan</button>':''}`:'Drag parts onto the grid · Click a switch to test'
  if(sel){
   $('info').insertAdjacentHTML('beforeend','<span id="moduleStatus"></span>')
   if(id=='X1'&&!parts.some(p=>p.id=='U6')){
@@ -574,6 +636,7 @@ function refresh(custom=false){
  }
  if($('fan'))$('fan').disabled=!sel.fan&&!remaining('Fan')
  if($('fan'))$('fan').onclick=()=>{remember();sel.flight=null;sel.fan=!sel.fan;refresh(true)}
+ if(controllerIds.includes(id))outputButtons(sel)
  library();draw()
 }
 function reset(a){closeMic();parts=a;anchor=hoverPeg=sel=armed=endMode=null;orientation=0;fitAll();refresh()}
@@ -682,7 +745,7 @@ function parse(s){
   const {id,x,y,r,value,end}=o
   if(typeof id!=='string'||!Object.hasOwn(K,id)||!coordinate(x)||!coordinate(y)||
      !Number.isInteger(r)||r<0||r>3||!Number.isFinite(value)||value<0||value>100)invalid()
-  const p={...make(id,x,y,r),value,on:id==='S1'&&o.on===true,fan:id==='M1'&&o.fan===true,swapped:id==='M2'&&o.swapped===true}
+  const p={...make(id,x,y,r),value,on:toggleable(id)&&o.on===true,fan:id==='M1'&&o.fan===true,swapped:id==='M2'&&o.swapped===true}
   if(Object.hasOwn(o,'end')){
    if(!jumper(id)||r!==0||!Array.isArray(end)||end.length!==2||!end.every(coordinate))invalid()
    p.end=[end[0],end[1]]
@@ -886,7 +949,7 @@ document.onpointerup=e=>{
   if(p.end)next.end=[p.end[0]+dx,p.end[1]+dy]
   remember();movePart(p,next);if(!infiniteGrid.checked&&!inside(p))fitAll();refresh(true);return
  }
- if(p&&!moved&&p.id=='S1'){remember();p.on=!p.on}
+ if(p&&!moved&&toggleable(p.id)){remember();p.on=!p.on}
  refresh()
 }
 window.onblur=document.onpointercancel=()=>{
@@ -897,7 +960,7 @@ window.onblur=document.onpointercancel=()=>{
  if(update)refresh()
 }
 document.onkeydown=e=>{
- if(panel.open||$('guide').open||$('library').open||e.target.matches('input,select'))return
+ if($('kitDialog').open||panel.open||$('guide').open||$('library').open||e.target.matches('input,select'))return
  let key=e.key.toLowerCase()
  if(key=='escape')cancelPlacement()
  if(key=='r')$('Rotate').click()
@@ -918,7 +981,7 @@ try{
  $('status').textContent='Saved circuit unavailable · opened example'
 }
 setInterval(()=>{
- if(!running||!parts.some(p=>/^C|^Q3|^U|^FM|^S3|^T1|^M1|^WC/.test(p.id)))return
+ if(!running||!parts.some(p=>motors.includes(p.id)||/^C|^Q3|^U|^FM|^S3|^T1|^M1|^WC/.test(p.id)))return
  let flowBefore=showFlow.checked||sel?.id==='D7'?parts.map(flowSummary):null
  let before=parts.map(p=>p.v),active=parts.map(p=>p.active),speeds=parts.map(p=>p.speed||0)
  if(parts.some(p=>p.id=='T1')){

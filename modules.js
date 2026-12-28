@@ -59,7 +59,7 @@ function cableControl(x,y){
 function cable(id,x,y){
  const path='M0 0 Q'+cableControl(x,y).join(' ')+' '+x+' '+y
  const stroke=(color,width,offset)=>'<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'" transform="translate(0 '+offset+')" fill="none" stroke-linecap="round"/>'
- let b=stroke('#0003',8,3)+stroke(id=='JR'?'#921424':'#0a111b',7,0)+stroke(id=='JR'?'#ef3341':'#263341',5.5,-.4)+stroke('#ffffff50',1.4,-1.7)
+ let b=stroke('#0003',8,3)+stroke(id=='JR'?'#921424':'#0a111b',7,0)+stroke(leads[id]||(id=='JR'?'#ef3341':'#263341'),5.5,-.4)+stroke('#ffffff50',1.4,-1.7)
  for(const [a,c] of [[0,0],[x,y]])b+=circle(a,c,14,id=='JR'?'#d92838':'#1f2937','#0005')+snap(a,c)
  return b
 }
@@ -147,6 +147,7 @@ function fmButton(p,k){
 }
 function moduleInfo(p){
  if(!p)return ''
+ if(extraNames[p.id])return extraStatus(p)
  if(p.id=='FM')return !p.powered?'No power':(p.station||88).toFixed(1)+' MHz · '+(p.locked?'Simulated station':p.station==108?'Press R':'Press T')
  if(p.id=='U6')return p.recording?'Recording '+Math.min(5,(performance.now()-p.start)/1000).toFixed(1)+' s · '+(!p.micConnected?'X1 disconnected':stream?'Microphone':'Simulated X1'):p.playing?'Playback '+(p.song+1):p.duration?'Stored '+(p.duration/1000).toFixed(1)+' s':'Ready'
  if(p.id=='T1')return 'Secondary '+Math.abs(p.secondary||0).toFixed(2)+' V'
@@ -168,6 +169,8 @@ function audioUpdate(){
  const t=performance.now()/1000
  let gain=running&&!fault&&d?Math.min(.055,sp.level*.12):0
  let hz=500,mode=d?.mode||0
+ if(soundIds.includes(d?.id))hz=170+8*d.value
+ if(d?.id==='U32')hz=400+80*(Math.floor(t*4)%4)
  if(d?.id=='U2')hz=[570+200*Math.sin(t*7),400+150*Math.sin(t*2),Math.floor(t*4)%2?650:920,150+800*((t*12)%1),1400-1200*((t*3)%1)][mode]
  if(d?.id=='U3')hz=180+mode*60+((t*(2+mode))%1)*850
  if(d?.id=='FM'||d?.id=='U5')hz=170+((d.station||0)*13)%500+60*Math.sin(t*4)
@@ -300,8 +303,12 @@ function audioNetwork(edges,n,V){
   hf.active=!!(tank&&hf.powered&&[560,730,960,1100,1440,1600].some(f=>Math.abs(hf.station-f)<22))
  }
  if(amp)amp.active=false
- for(const d of parts.filter(p=>p.active&&/^(U[12356]|FM)$/.test(p.id))){
+ for(const d of parts.filter(p=>p.active&&(/^(U[12356]|FM)$/.test(p.id)||soundIds.includes(p.id)||p.id==='U32'))){
   const s=d.ports
+  const names=gatePins[d.id]
+  const output=names?names.findIndex(name=>['OUT','SP','SP+'].includes(name)):2
+  if(output<0)continue
+  const ground=names?.includes('SP-')?names.indexOf('SP-'):1
   let drive=d.id=='FM'?.09:d.id=='U5'?.12:1
   const A=Array.from({length:n},(_,i)=>{let r=new Float64Array(n+1);r[i]=1e-8;return r})
   function stamp(a,b,r,e=0){
@@ -309,7 +316,7 @@ function audioNetwork(edges,n,V){
    A[a][a]+=g;A[b][b]+=g;A[a][b]-=g;A[b][a]-=g;A[a][n]+=e*g;A[b][n]-=e*g
   }
   for(const e of edges){
-   if(e.p===d&&e.a===s[2])continue
+   if(e.p===d&&e.a===s[output])continue
    let r=e.r
    if(/^C[1-5]/.test(e.p.id))r=159/caps[+e.p.id[1]-1]
    if(e.p.id=='WC')r=8000
@@ -327,7 +334,7 @@ function audioNetwork(edges,n,V){
    }
    stamp(e.a,e.b,r)
   }
-  stamp(s[2],s[1],d.id=='U5'?500:32,drive)
+  stamp(s[output],s[ground],d.id=='U5'?500:32,drive)
   if(amp?.powered){
    const [plus,neg,out,input]=amp.ports
    stamp(out,neg,3)
@@ -337,7 +344,7 @@ function audioNetwork(edges,n,V){
   const ac=new Float64Array(n)
   linear(A,ac)
   if(amp?.powered&&Math.abs(ac[amp.ports[3]]-ac[amp.ports[1]])>.0002)amp.active=true
-  for(const sp of parts.filter(p=>['SP','WC'].includes(p.id))){
+  for(const sp of parts.filter(p=>['SP','SP2','SP3','Horn','WC'].includes(p.id))){
    let level=Math.abs(ac[sp.ports[0]]-ac[sp.ports[1]])
    if(level>.0001&&level>(sp.level||0)){sp.signal=d.id;sp.level=level}
   }
