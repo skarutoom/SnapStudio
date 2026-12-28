@@ -518,6 +518,7 @@ function refresh(custom=false){
  try{localStorage.snap500=snapshot();localStorage.snapProject=project.selectedIndex}catch{}
  solve()
  $('count').textContent=parts.length+' parts'
+ $('run').setAttribute('aria-label',running?'Pause':'Run')
  $('run').innerHTML=running?icon('pause')+' Pause':icon('play')+' Run'
  $('Undo').disabled=!past.length;$('Redo').disabled=!future.length
  $('Rotate').disabled=!(sel||armed)||jumper(armed);$('Delete').disabled=!sel
@@ -529,6 +530,16 @@ function refresh(custom=false){
    $('info').insertAdjacentHTML('beforeend','<button id="mic">'+(stream?'Disable mic':'Enable mic')+'</button>')
    $('mic').onclick=toggleMic
   }
+ }
+ if(matchMedia('(any-pointer:coarse)').matches||compact.matches){
+  if(armed||endMode){
+   $('info').textContent=endMode?'Tap the destination snap':jumper(armed)?(anchor?'Tap the second connector':'Tap the first connector'):'Tap to place '+K[armed].name+' · '+orientation*90+'°'
+   const cancel=document.createElement('button')
+   cancel.id='cancelPlace'
+   cancel.textContent='Cancel'
+   cancel.onclick=cancelPlacement
+   $('info').append(cancel)
+  }else if(!sel)$('info').textContent='Tap a part, then a snap · Pinch to zoom'
  }
  const recorder=parts.find(p=>p.id=='U6')
  $('recorder').style.display=recorder?'flex':'none'
@@ -597,7 +608,7 @@ function listProjects(){
  $('results').replaceChildren(rows)
  $('results').scrollTop=0
 }
-$('browse').onclick=()=>{listProjects();$('library').showModal();$('findProject').focus()}
+$('browse').onclick=()=>{listProjects();$('library').showModal();if(!compact.matches)$('findProject').focus()}
 $('closeLibrary').onclick=()=>$('library').close()
 $('findProject').oninput=$('book').onchange=listProjects
 function example(i){
@@ -608,7 +619,7 @@ function example(i){
  a[4].on=i!=2;a[5].fan=i==1
  return i==3?[]:a
 }
-project.onchange=()=>{remember();reset(example(project.selectedIndex))}
+project.onchange=()=>{if($('library').open)$('library').close();remember();reset(example(project.selectedIndex))}
 $('closeGuide').onclick=()=>$('guide').close()
 $('help').onclick=()=>$('guide').showModal()
 $('run').onclick=()=>{running=!running;refresh()}
@@ -697,7 +708,83 @@ $('file').onchange=async e=>{
 }
 const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse())
 function peg(e){let {x,y}=point(e);return [Math.round((x-85)/50),Math.round((y-95)/50)]}
+const compact=matchMedia('(max-width:700px), (max-height:540px)')
+const panel=$('partsPanel'),sidebar=document.querySelector('aside')
+function adaptLayout(){
+ if(panel.open)panel.close()
+ if(compact.matches){
+  panel.append(sidebar)
+  $('findProject').before(project)
+ }else{
+  document.querySelector('main').prepend(sidebar)
+  $('browse').after(project)
+ }
+}
+compact.addEventListener('change',adaptLayout)
+adaptLayout()
+$('partsButton').onclick=()=>panel.showModal()
+$('closeParts').onclick=()=>panel.close()
+panel.onclick=e=>{
+ const id=e.target.closest('[data-card]')?.dataset.card
+ if(!id||!remaining(id))return
+ panel.close()
+ anchor=hoverPeg=sel=endMode=null
+ orientation=0
+ armed=id
+ refresh()
+}
+function cancelPlacement(){
+ orientation=0
+ sel=anchor=hoverPeg=armed=endMode=null
+ refresh()
+}
+const contacts=new Map()
+let pinch=null
+function touchPair(){
+ const [a,b]=contacts.values()
+ return {clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function cancelDrag(){
+ if(drag?.p?.id==='S2')drag.p.on=false
+ drag=null
+ $('landing')?.remove()
+ ghost.style.display='none'
+}
+function startContact(e){
+ board.setPointerCapture(e.pointerId)
+ contacts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(contacts.size===1)return false
+ cancelDrag()
+ const pair=touchPair()
+ pinch={center:point(pair),distance:pair.distance,startZoom:z}
+ refresh()
+ return true
+}
+function moveContact(e){
+ contacts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(!pinch)return false
+ if(contacts.size>=2){
+  const pair=touchPair()
+  const old=z,focus=point(pair)
+  const minZoom=Math.min(pinch.startZoom,infiniteGrid.checked ? .025 : .55)
+  z=Math.max(minZoom,Math.min(3,pinch.startZoom*pair.distance/pinch.distance))
+  // Keep the original board location under the moving midpoint.
+  const ratio=z/old
+  pan=[pinch.center.x-310-(focus.x-pan[0]-310)/ratio,pinch.center.y-245-(focus.y-pan[1]-245)/ratio]
+  draw()
+ }
+ return true
+}
+
 document.onpointerdown=e=>{
+ if(panel.open)return
+ if(e.pointerType==='touch'&&board.contains(e.target)){
+  if(startContact(e))return
+  if(armed||endMode){
+   drag={pending:true,x:e.clientX,y:e.clientY,pan:[...pan]}
+   return
+  }
+ }
  if(!drag&&infiniteGrid.checked&&board.contains(e.target)&&(e.button===1||e.shiftKey&&e.button===0)){
   e.preventDefault()
   drag={panOnly:true,x:e.clientX,y:e.clientY,pan:[...pan]}
@@ -708,24 +795,22 @@ document.onpointerdown=e=>{
  if(!armed&&!endMode&&fm&&board.contains(fm)){sel=parts[+fm.closest('[data-index]').dataset.index];fmButton(sel,fm.dataset.fm);return}
  const card=e.target.closest('[data-card]'),hit=e.target.closest('[data-index]')
  if(!card&&!board.contains(e.target))return
+ if(card&&e.pointerType==='touch')card.setPointerCapture(e.pointerId)
  e.preventDefault()
  let id=card?.dataset.card,p=hit&&parts[+hit.dataset.index]
  if(id&&!remaining(id))return
  if(card){anchor=hoverPeg=armed=endMode=null;orientation=0;$('lead')?.remove()}
- if(!card&&endMode){
-  let end=peg(e)
-  if(String(end)!=String([sel.x,sel.y])){remember();sel.end=end;sel.r=0;endMode=false;refresh(true)}
-  return
- }
+ if(!card&&endMode){finishCable(e);return}
  if(!card&&armed){place(armed,...peg(e));return}
  if(!card&&p?.id=='S2'){p.on=true;sel=p;refresh()}
  drag={id,p,x:e.clientX,y:e.clientY,start:point(e),pan:[...pan]}
 }
 document.onpointermove=e=>{
+ if(contacts.has(e.pointerId)&&moveContact(e))return
  if(anchor&&jumper(armed)&&!drag){hoverPeg=peg(e);showCable();return}
  if(!drag)return
  let {id,p,x,y,start}=drag
- if(Math.hypot(x-e.clientX,y-e.clientY)<5&&!drag.moved)return
+ if(Math.hypot(x-e.clientX,y-e.clientY)<(e.pointerType==='touch'?9:5)&&!drag.moved)return
  drag.moved=true
  if(!p&&!id){let k=board.getScreenCTM().a;pan=[drag.pan[0]+(x-e.clientX)/k,drag.pan[1]+(y-e.clientY)/k];draw();return}
  $('landing')?.remove()
@@ -742,6 +827,10 @@ document.onpointermove=e=>{
  }
  ghost.setAttribute('viewBox','0 0 155 92');ghost.innerHTML=preview(id||p.id).replace('<svg ','<svg width="155" height="92" ')
  Object.assign(ghost.style,{display:'block',left:e.clientX+'px',top:e.clientY+'px'})
+}
+function finishCable(e){
+ const end=peg(e)
+ if(String(end)!==String([sel.x,sel.y])){remember();sel.end=end;sel.r=0;endMode=false;refresh(true)}
 }
 function place(id,x,y){
  let p=make(id,x,y,orientation)
@@ -761,6 +850,18 @@ function place(id,x,y){
  orientation=0;armed=endMode=null;if(!infiniteGrid.checked&&!inside(sel))fitAll();refresh(true)
 }
 document.onpointerup=e=>{
+ if(contacts.delete(e.pointerId)&&pinch){
+  if(!contacts.size)pinch=null
+  return
+ }
+ if(drag?.pending){
+  const tap=!drag.moved
+  drag=null
+  if(!tap)return
+  if(armed)place(armed,...peg(e))
+  else if(endMode)finishCable(e)
+  return
+ }
  if(!drag)return
  if(drag.panOnly){drag=null;return}
  $('landing')?.remove();let {p,id,start,moved}=drag;drag=null;ghost.style.display='none'
@@ -781,11 +882,17 @@ document.onpointerup=e=>{
  if(p&&!moved&&p.id=='S1'){remember();p.on=!p.on}
  refresh()
 }
-window.onblur=document.onpointercancel=()=>{if(drag?.p?.id=='S2')drag.p.on=false;drag=null;ghost.style.display='none';refresh()}
+window.onblur=document.onpointercancel=()=>{
+ const update=!!drag?.p
+ contacts.clear()
+ pinch=null
+ cancelDrag()
+ if(update)refresh()
+}
 document.onkeydown=e=>{
- if($('guide').open||$('library').open||e.target.matches('input,select'))return
+ if(panel.open||$('guide').open||$('library').open||e.target.matches('input,select'))return
  let key=e.key.toLowerCase()
- if(key=='escape'){orientation=0;sel=anchor=hoverPeg=armed=endMode=null;refresh()}
+ if(key=='escape')cancelPlacement()
  if(key=='r')$('Rotate').click()
  if(key=='delete'||key=='backspace')$('Delete').click()
  if(e.ctrlKey&&key=='z')$(e.shiftKey?'Redo':'Undo').click()
@@ -823,7 +930,3 @@ setInterval(()=>{
  audioUpdate();updateRecording();if($('moduleStatus')&&sel?.id!='M2')$('moduleStatus').textContent=moduleInfo(sel)
  if(!parts.some(p=>p.id=='T1')&&parts.some((p,i)=>p.flight||(flowBefore&&flowBefore[i]!==flowSummary(p))||Math.abs(p.v-before[i])>.0001||Math.abs((p.speed||0)-speeds[i])>.001||active[i]!=p.active))draw()
 },40)
-
-
-
-

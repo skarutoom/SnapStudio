@@ -27,9 +27,97 @@
 #results a{font-size:12px;color:#365783}
 #library .row{flex-wrap:wrap}
 @media(max-width:850px){header strong,header i{display:none}header{overflow-x:auto}}
+#partsButton,#closeParts{display:none}
+#partsPanel{padding:0;width:min(96vw,540px);max-width:none;max-height:96dvh}
+#partsPanel aside{width:100%;height:min(86dvh,740px);background:white;gap:8px;padding:14px}
+#partsPanel #list{grid-template-columns:repeat(auto-fit,minmax(106px,1fr))}
+#partsPanel #closeParts{display:flex}
+#partsPanel .tag:not(.card .tag){display:none}
+#partsPanel .stock{min-height:32px}
+#partsPanel #search,#partsPanel select,#library input{font-size:16px}
+#partsButton{background:#215cbd;color:white;border:0}
+#cancelPlace{color:#215cbd}
+.card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#board{-webkit-user-select:none;-webkit-touch-callout:none;display:block}
+#library #project{display:block;width:100%;max-width:none;background:#eef4fc;margin-top:8px}
+@media(max-width:1100px),(pointer:coarse){
+ header{padding:0 10px;gap:6px;height:58px;flex:none}
+ header strong,header i,header .sep,.hide{display:none}
+ header button,.bar button,#closeParts,#results button{min-height:42px;min-width:42px;justify-content:center}
+ #results button{justify-content:flex-start}
+ header button,.bar button{padding:8px}
+ #project{max-width:37vw}
+ main>aside{width:230px;padding:12px 9px 0;gap:8px}
+ main>aside .stock{min-height:32px}
+ main>aside #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .card{padding:6px;overflow-wrap:anywhere}
+ .card svg{height:52px}
+ #search,select{font-size:16px}
+ section{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr) auto;min-width:0}
+ #board{grid-area:3/1/4/-1;min-width:0;min-height:0}
+ #tools,#zoom,#info,#recorder{position:static;border:0;border-radius:0;box-shadow:none;padding:2px;max-width:none}
+ #tools{grid-area:1/1;justify-content:flex-start}
+ #zoom{grid-area:1/2}
+ #recorder{grid-area:2/1/3/-1;justify-content:center}
+ #info{grid-area:4/1/5/-1;min-height:42px;max-height:19dvh;overflow:auto;padding:5px 10px;gap:6px;justify-content:center;text-align:center}
+ #info input{max-width:38vw}
+ .bar .sep{display:none}
+ footer{min-height:32px;padding:4px 10px;font-size:12px;gap:6px}
+ #status{min-width:0;overflow-wrap:anywhere}
+ #count,#state{flex:none}
+ #library{padding:14px}
+ #results article{gap:4px;padding:2px}
+ #results button{padding:6px 3px}
+ #results a{padding:10px 0;flex:none}
+}
+@media(max-width:700px),(max-height:540px){
+ #partsButton{display:flex}
+ header{gap:3px;height:50px;padding:0 5px;overflow:visible}
+ header button{min-width:39px;padding:7px}
+ #run,#Clear{font-size:0;gap:0}
+ #tools,#zoom{gap:0;justify-content:space-evenly}
+ #tools button,#zoom button{min-width:0;min-height:40px;flex:1;padding:6px}
+ section{grid-template-columns:5fr 3fr}
+ #percent{display:none}
+ #info{font-size:12px}
+ #state{max-width:38vw}
+ footer{font-size:11px;padding:3px 7px;min-height:27px}
+ footer .sep{display:none}
+ #library p{font-size:12px;margin:6px 0}
+ dialog{max-width:96vw;max-height:94dvh}
+}
+@media(max-height:540px){
+ #partsPanel{width:min(96vw,740px)}
+ #partsPanel aside{display:grid;grid-template-columns:210px 1fr;grid-template-rows:repeat(6,auto) 1fr;height:94dvh;padding:8px;gap:4px;overflow:auto}
+ #partsPanel #list{grid-area:1/2/8/3;min-height:0;height:calc(94dvh - 16px)}
+ #partsPanel .stock{min-height:28px}
+ #partsPanel h2{font-size:15px}
+ #library p{display:none}
+ #library #project{width:46%;display:inline-block}
+ #library #findProject{width:51%}
+ #results{height:42dvh}
+ #info{min-height:32px}
+}
+@media(max-height:540px) and (min-width:540px){
+ section{grid-template-columns:48px minmax(0,1fr) clamp(135px,23vw,212px);grid-template-rows:auto minmax(0,1fr) auto}
+ #board{grid-area:1/2/4/3}
+ #tools{grid-area:1/1/4/2;flex-direction:column}
+ #tools button{width:100%;max-height:62px}
+ #zoom{grid-area:1/3}
+ #info{grid-area:2/3;max-height:none;align-content:center;flex-direction:row}
+ #info input{max-width:100%}
+ #recorder{grid-area:3/3;flex-wrap:wrap}
+}
+@media(max-width:700px),(max-height:540px){
+ #library #results button{overflow-wrap:anywhere}
+ #library #results a{min-width:64px}
+ #library #results b{min-width:34px}
+ #library #project{min-width:0}
+ #library .row{gap:4px}
+}
 </style>
-<header><i style="background:#ff632d;border-radius:11px;width:39px;height:39px"><svg width="26" height="28" viewBox="0 0 26 28"><path fill="white" d="M15 1 3 16h9l-2 11 13-16h-9Z"/></svg></i><strong>Snap Studio</strong><div class="sep"></div><button id="browse">Projects</button><select id="project" aria-label="Example circuits"><option>Simple lamp</option><option>Electric fan</option><option>Push-button LED</option><option>Blank circuit</option><option>#17 · Alarm</option><option disabled>Custom circuit</option><option>#19 · Space war</option><option>#74 · Light timer</option><option>#242 · AM radio</option><option>#307 · FM radio</option><option>#312 · Recorder</option><option>#343 · Rectifier</option><option>#308 · Record &amp; play</option><option>#344 · Center tap</option><option>#345 · Diode</option><option>#346 · 5.1 kΩ</option><option>#329 · Display L</option><option>#1 · Electric light</option><option>#2 · DC motor</option><option>#5 · Series fan</option><option>#7 · LED</option><option>#8 · Reversed LED</option><option>#102 · Series batteries</option><option>#109 · Blow out lamp</option><option>#328 · SCR latch</option><option>#341 · Relay LEDs</option><option>#75 · Sound trigger</option><option>#11 · Flying saucer</option><option>#12 · Reduced lift</option></select><div style="flex:1"></div><button id="help" title="Help"></button><button id="openFile" title="Open circuit"></button><input hidden type="file" id="file" accept=".json"><button id="save" title="Save circuit"></button><button id="run"></button></header>
-<main><aside><div class="row"><h2>Components</h2><span class="tag">SC-500</span></div><div style="position:relative"><i id="glass" style="position:absolute;top:11px;left:11px"></i><input id="search" placeholder="Search components" type="search"></div><select id="category" aria-label="Filter components"><option>All categories</option></select><label class="stock">Unlimited parts<input type="checkbox" role="switch" id="unlimited"></label><label class="stock">Unlimited grid<input type="checkbox" role="switch" id="infiniteGrid"></label><label class="stock">Show current<input type="checkbox" role="switch" id="showFlow"></label><small id="flowLegend" hidden></small><div id="list"></div></aside>
+<header><i style="background:#ff632d;border-radius:11px;width:39px;height:39px"><svg width="26" height="28" viewBox="0 0 26 28"><path fill="white" d="M15 1 3 16h9l-2 11 13-16h-9Z"/></svg></i><strong>Snap Studio</strong><div class="sep"></div><button id="partsButton">Parts</button><button id="browse">Projects</button><select id="project" aria-label="Example circuits"><option>Simple lamp</option><option>Electric fan</option><option>Push-button LED</option><option>Blank circuit</option><option>#17 · Alarm</option><option disabled>Custom circuit</option><option>#19 · Space war</option><option>#74 · Light timer</option><option>#242 · AM radio</option><option>#307 · FM radio</option><option>#312 · Recorder</option><option>#343 · Rectifier</option><option>#308 · Record &amp; play</option><option>#344 · Center tap</option><option>#345 · Diode</option><option>#346 · 5.1 kΩ</option><option>#329 · Display L</option><option>#1 · Electric light</option><option>#2 · DC motor</option><option>#5 · Series fan</option><option>#7 · LED</option><option>#8 · Reversed LED</option><option>#102 · Series batteries</option><option>#109 · Blow out lamp</option><option>#328 · SCR latch</option><option>#341 · Relay LEDs</option><option>#75 · Sound trigger</option><option>#11 · Flying saucer</option><option>#12 · Reduced lift</option></select><div style="flex:1"></div><button id="help" title="Help"></button><button id="openFile" title="Open circuit"></button><input hidden type="file" id="file" accept=".json"><button id="save" title="Save circuit"></button><button id="run"></button></header>
+<dialog id="partsPanel" aria-label="Components"></dialog><main><aside><div class="row"><h2>Components</h2><button id="closeParts">Done</button><span class="tag">SC-500</span></div><div style="position:relative"><i id="glass" style="position:absolute;top:11px;left:11px"></i><input id="search" placeholder="Search components" type="search"></div><select id="category" aria-label="Filter components"><option>All categories</option></select><label class="stock">Unlimited parts<input type="checkbox" role="switch" id="unlimited"></label><label class="stock">Unlimited grid<input type="checkbox" role="switch" id="infiniteGrid"></label><label class="stock">Show current<input type="checkbox" role="switch" id="showFlow"></label><small id="flowLegend" hidden></small><div id="list"></div></aside>
 <section><svg id="board" viewBox="0 0 620 490"></svg><div class="bar" id="tools"></div><div class="bar" id="info"></div><div class="bar" style="top:18px;right:16px;padding-left:12px;gap:8px;font-size:12px" id="recorder"></div><div class="bar" id="zoom"></div></section></main>
 <footer><span id="state"></span><div class="sep"></div><span id="status"></span><span style="margin-left:auto" id="count"></span><span class="hide" id="gridSize">· &nbsp; 10 × 7 grid</span></footer>
 <svg id="ghost" hidden style="display:none"></svg>
@@ -39,6 +127,5 @@
 <input id="findProject" type="search" aria-label="Search projects" placeholder="Search by number, title or part ID">
 <div class="row"><select id="book" aria-label="Manual"><option>All manuals</option><option>1–101</option><option>102–305</option><option>306–511</option></select><span id="matches" role="status"></span></div>
 <div id="results"></div></dialog>
-<dialog id="guide"><h2>Building with SC-500</h2><p>Turn on Unlimited parts to use as many copies as you like. Turning it off keeps your build and limits new additions to the remaining SC-500 inventory. Unlimited grid extends the snap points in all directions. Drag the background to pan, scroll to zoom, or use Fit to see the whole circuit. Shift-drag to pan while placing a jumper. Both settings are remembered independently in this browser.</p><p>Show current draws conventional current from + to − outside the battery. Hover over a part for branch readings. Numbers follow snap order from the original unrotated part. Amber marks open switches or reverse-biased diodes with voltage across them. Red indicates overcurrent. The overlay shows simulated electrical branches above 1 µA, including supply currents, but omits separate audio signals. Animation speed is illustrative.</p><p>Drag a part onto the grid or click its card, then a peg. Match silver snaps to connect. Crossing bodies do not connect. Stack wires by sharing snaps. Select a jumper and click two connectors. Escape cancels. Drag either connected part to stretch the lead. Shared snaps stay in place. Select a cable and use Set end to reconnect it. Parts can extend beyond the board. Drag the background to pan or use Fit to see the entire build.</p><p>Click S1 to toggle or hold S2. Select a part to rotate (R), delete (Del) or adjust it. Use the project menu for examples or a blank board. Open reads local JSON only. Imports accept up to 1 MiB and 2,048 parts. Large circuits open paused. Save downloads a JSON file. Changes also save in this browser.</p><p>This is an approximate DC simulator. Parts marked ≈ use simplified terminals or behavior. The numbered builds follow Elenco’s project diagrams. For #307 click R then T on FM. For #242 adjust CV and RV. Stations and sound effects are synthesized locally. For #308 and #312 optionally enable your microphone, switch S1 on for up to five seconds, switch off and press S2. Otherwise X1 uses a test tone. Audio stays in memory and is lost on reload or undo. Disable mic when done. Transformer values are estimates. Current should enter M2 at +. If REVERSE appears, select M2 and click Swap leads to reverse its polarity in the simulator. Switch between 10 mA and 1 A ranges with a peak indication for pulsed transformer circuits. Select WC to tap it. X1 uses the Sound slider for pressure. In #11 let the fan reach speed, then switch off to see simulated lift. Select the motor to reattach the fan. Flight height is illustrative. Physical clearance, stacking heights, heat and real-world safety are not checked. Verify builds against the kit manual.</p><button id="closeGuide">Got it</button></dialog>
+<dialog id="guide"><h2>Building with SC-500</h2><p>On touchscreens, tap a component, then tap a snap to place it. Tap Rotate before placing to change direction. Drag a part to move it. Pinch to zoom or drag empty space to pan. On smaller screens, open Parts for components and grid settings.</p><p>Turn on Unlimited parts to use as many copies as you like. Turning it off keeps your build and limits new additions to the remaining SC-500 inventory. Unlimited grid extends the snap points in all directions. Drag the background to pan, scroll to zoom, or use Fit to see the whole circuit. Shift-drag to pan while placing a jumper. Both settings are remembered independently in this browser.</p><p>Show current draws conventional current from + to − outside the battery. Hover over a part for branch readings. Numbers follow snap order from the original unrotated part. Amber marks open switches or reverse-biased diodes with voltage across them. Red indicates overcurrent. The overlay shows simulated electrical branches above 1 µA, including supply currents, but omits separate audio signals. Animation speed is illustrative.</p><p>Drag a part onto the grid or click its card, then a peg. Match silver snaps to connect. Crossing bodies do not connect. Stack wires by sharing snaps. Select a jumper and click two connectors. Escape cancels. Drag either connected part to stretch the lead. Shared snaps stay in place. Select a cable and use Set end to reconnect it. Parts can extend beyond the board. Drag the background to pan or use Fit to see the entire build.</p><p>Click S1 to toggle or hold S2. Select a part to rotate (R), delete (Del) or adjust it. Use the project menu for examples or a blank board. Open reads local JSON only. Imports accept up to 1 MiB and 2,048 parts. Large circuits open paused. Save downloads a JSON file. Changes also save in this browser.</p><p>This is an approximate DC simulator. Parts marked ≈ use simplified terminals or behavior. The numbered builds follow Elenco’s project diagrams. For #307 click R then T on FM. For #242 adjust CV and RV. Stations and sound effects are synthesized locally. For #308 and #312 optionally enable your microphone, switch S1 on for up to five seconds, switch off and press S2. Otherwise X1 uses a test tone. Audio stays in memory and is lost on reload or undo. Disable mic when done. Transformer values are estimates. Current should enter M2 at +. If REVERSE appears, select M2 and click Swap leads to reverse its polarity in the simulator. Switch between 10 mA and 1 A ranges with a peak indication for pulsed transformer circuits. Select WC to tap it. X1 uses the Sound slider for pressure. In #11 let the fan reach speed, then switch off to see simulated lift. Select the motor to reattach the fan. Flight height is illustrative. Physical clearance, stacking heights, heat and real-world safety are not checked. Verify builds against the kit manual.</p><button id="closeGuide">Got it</button></dialog>
 <script src="projects.js"></script><script src="modules.js"></script><script src="app.js"></script></html>
-

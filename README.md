@@ -2,6 +2,12 @@
 
 A browser-based circuit editor and simulator for the classic Snap Circuits Pro SC-500. Build on a snap grid, test switches and meters, and trace current. The repository name is StapStudio.
 
+## Phones and tablets
+
+On a phone, open **Parts** to find components, enable unlimited parts or grid space, and show current flow. Larger tablets keep these controls beside the board. Tap a part, optionally tap Rotate, then tap a snap to place it. For a jumper, tap both endpoints. Drag placed parts to move them, drag the background to pan, and pinch to zoom. Fit returns to the full circuit. On small screens the example selector is under **Projects**.
+
+Run `node mobile.cjs` after building to exercise the touch controls in Chrome using Playwright.
+
 ## Project library
 
 Choose **Projects** to browse the classic SC-500 manuals, filter by volume or search by number, title or exact part ID. Select a row to open an editable circuit. Undo restores the previous layout. The PDF links open the corresponding manual pages online.
