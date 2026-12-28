@@ -8,6 +8,8 @@ Choose **SC-500 ▾** in Components (under **Parts** on phones). Search by kit, 
 
 The preview includes 66 manual profiles, including accessories and alternate editions, and 161 part types. Counts and terminal maps are provisional. Construction pieces and external hardware are outside the circuit catalog. Controllers use manual outputs instead of running firmware. Audio, sensors and radio use simulated signals. The M5 and M6 range slider selects low current, voltage or high current from left to right. The project list remains the SC-500 collection. See [release procedure](RELEASES.md).
 
+Tap **i** on a part card or beside a selected part to learn how it works. Explanations are included offline. Manual links require internet access.
+
 ## Phones and tablets
 
 On a phone, open **Parts** to find components, enable unlimited parts or grid space, and show current flow. Larger tablets keep these controls beside the board. Tap a part, optionally tap Rotate, then tap a snap to place it. For a jumper, tap both endpoints. Drag placed parts to move them, drag the background to pan, and pinch to zoom. Fit returns to the full circuit. On small screens the example selector is under **Projects**.
@@ -24,7 +26,7 @@ After building, run `node projects.cjs` with Playwright and Chrome installed. Th
 
 ## Run locally
 
-Open `index.html` in a browser with `kits.js`, `extensions.js`, `app.js`, `projects.js` and `modules.js` in the same folder. To build a self-contained offline copy, run the following command from the repository root with Node.js 24.
+Open `index.html` in a browser with `partHelp.js`, `kits.js`, `extensions.js`, `app.js`, `projects.js` and `modules.js` in the same folder. To build a self-contained offline copy, run the following command from the repository root with Node.js 24.
 
 ```sh
 node build.cjs

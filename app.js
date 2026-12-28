@@ -429,7 +429,7 @@ function preview(id){
  return '<svg viewBox="-25 -50 '+(w+50)+' '+((id=='D7'||portNames[id])?180:/^Q|S3/.test(id)?120:100)+'">'+art(make(id,0,0))+'</svg>'
 }
 function library(){
- $('list').innerHTML=Object.entries(K).filter(([id,k])=>kitStock()[id]&&(!$('category').selectedIndex||k.group==$('category').value)&&(id+' '+k.name).toLowerCase().includes($('search').value.toLowerCase())).map(([id,k])=>`<div data-card="${id}" class="card ${armed==id?'chosen':''}" style="opacity:${remaining(id)?1:.45}"><div class="row"><span class="tag">${id}</span><small>${unlimited.checked?'∞':stock(id)<0?(-stock(id))+' extra':'× '+remaining(id)}</small></div>${preview(id)}${k.name}${approx(id)?' ≈':''}</div>`).join('')||'No matching parts'
+ $('list').innerHTML=Object.entries(K).filter(([id,k])=>kitStock()[id]&&(!$('category').selectedIndex||k.group==$('category').value)&&(id+' '+k.name).toLowerCase().includes($('search').value.toLowerCase())).map(([id,k])=>`<div data-card="${id}" class="card ${armed==id?'chosen':''}" style="opacity:${remaining(id)?1:.45}"><div class="row"><span class="tag">${id}</span><small>${unlimited.checked?'∞':stock(id)<0?(-stock(id))+' extra':'× '+remaining(id)}</small>${infoButton(id)}</div>${preview(id)}${k.name}${approx(id)?' ≈':''}</div>`).join('')||'No matching parts'
 }
 $('category').onchange=$('search').oninput=library
 const infiniteGrid=$('infiniteGrid')
@@ -592,7 +592,7 @@ function refresh(custom=false){
  $('Undo').disabled=!past.length;$('Redo').disabled=!future.length
  $('Rotate').disabled=!(sel||armed)||jumper(armed);$('Delete').disabled=!sel
  let id=sel?.id
- $('info').innerHTML=endMode?'Click the destination snap':jumper(armed)?(anchor?'Click the second connector':'Click the first connector')+' · Esc to cancel':armed?'Place '+K[armed].name+' · '+orientation*90+'° · R to rotate':sel?`<b>${id} · ${K[id].name}</b>${id=='D7'?'<span id="readout"></span> Common + · connect A–G or DP to −':id=='Fan'?'Drop on motor': '<span id="readout"></span>'}${jumper(id)?'<button id="stretch">Set end</button>':''}${controlValue(id)?(id=='RP'||optical.includes(id)?'Light':id=='X1'?'Sound':['M5','M6'].includes(id)?'Range':'Setting')+'<input type="range" id="adjust" value="'+sel.value+'">':''}${id=='M1'?'<button id="fan">'+(sel.fan?'Remove':'Attach')+' fan</button>':''}`:'Drag parts onto the grid · Click a switch to test'
+ $('info').innerHTML=endMode?'Click the destination snap':jumper(armed)?(anchor?'Click the second connector':'Click the first connector')+' · Esc to cancel':armed?'Place '+K[armed].name+' · '+orientation*90+'° · R to rotate':sel?`${infoButton(id)}<b>${id} · ${K[id].name}</b>${id=='D7'?'<span id="readout"></span> Common + · connect A–G or DP to −':id=='Fan'?'Drop on motor': '<span id="readout"></span>'}${jumper(id)?'<button id="stretch">Set end</button>':''}${controlValue(id)?(id=='RP'||optical.includes(id)?'Light':id=='X1'?'Sound':['M5','M6'].includes(id)?'Range':'Setting')+'<input type="range" id="adjust" value="'+sel.value+'">':''}${id=='M1'?'<button id="fan">'+(sel.fan?'Remove':'Attach')+' fan</button>':''}`:'Drag parts onto the grid · Click a switch to test'
  if(sel){
   $('info').insertAdjacentHTML('beforeend','<span id="moduleStatus"></span>')
   if(id=='X1'&&!parts.some(p=>p.id=='U6')){
@@ -847,7 +847,7 @@ function moveContact(e){
 }
 
 document.onpointerdown=e=>{
- if(panel.open)return
+ if(panel.open||e.target.closest('[data-about]')||$('aboutPart').open)return
  if(e.pointerType==='touch'&&board.contains(e.target)){
   if(startContact(e))return
   if(armed||endMode){
@@ -960,7 +960,7 @@ window.onblur=document.onpointercancel=()=>{
  if(update)refresh()
 }
 document.onkeydown=e=>{
- if($('kitDialog').open||panel.open||$('guide').open||$('library').open||e.target.matches('input,select'))return
+ if($('aboutPart').open||$('kitDialog').open||panel.open||$('guide').open||$('library').open||e.target.matches('input,select'))return
  let key=e.key.toLowerCase()
  if(key=='escape')cancelPlacement()
  if(key=='r')$('Rotate').click()
