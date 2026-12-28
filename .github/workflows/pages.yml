@@ -1,33 +1,54 @@
-name: Publish Snap Studio
+name: Test and publish Snap Studio
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Production version to restore
+        type: choice
+        required: true
+        options:
+          - v0.9.0
 
 permissions:
   contents: read
 
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.release) || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: node --check app.js && node --check modules.js && node build.cjs
-      - uses: actions/upload-pages-artifact@v4
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - name: Run browser regression tests
+        run: |
+          for test in test editor advanced flow meter audit security projects mobile; do
+            node "$test.cjs"
+          done
+          if test -f kits.cjs; then node kits.cjs; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnapStudio-offline
+          path: SnapStudio.html
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: github-pages
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    concurrency: production-pages
     permissions:
       pages: write
       id-token: write
